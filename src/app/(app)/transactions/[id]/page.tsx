@@ -34,6 +34,8 @@ import { isAiConfigured } from "@/lib/ai-contract-analysis";
 import { duplicateDealAction } from "@/app/actions/deals";
 import { logCommissionAsIncomeAction } from "@/app/actions/transactions";
 import { DEAL_SIDE_LABELS, DEAL_STATUS_LABELS, DEAL_STATUS_TONES, dealDisplayName } from "../types";
+import { dealBackLink } from "@/lib/deal-back-link";
+import { isOversightRole } from "@/lib/authorization";
 import type { DealDeadlineDTO, OpenHouseDTO } from "../types";
 import type { DocumentDTO } from "@/app/(app)/clients/types";
 import type { FormSubmissionSummaryDTO } from "../../forms/templates/types";
@@ -45,10 +47,11 @@ export default async function DealDetailPage({
   params: Promise<{ id: string }>;
   // ?read={documentId} arrives from New transaction → "I have a signed
   // contract": the Contract assistant starts reading it on arrival.
-  searchParams: Promise<{ read?: string }>;
+  searchParams: Promise<{ read?: string; from?: string }>;
 }) {
   const { id } = await params;
-  const { read } = await searchParams;
+  const { read, from } = await searchParams;
+  const backOrigin = from;
   const session = await auth();
 
   const [
@@ -185,9 +188,21 @@ export default async function DealDetailPage({
   const attachedVendors = deal.vendors.map((dv) => toVendorDto(dv.vendor));
   const isOfficeViewer = canWorkOfficeChecklist(session!.user) && deal.user.teamId === session!.user.teamId;
 
-  if (deal.userId !== session!.user.id) {
+  // Back returns to wherever this deal was opened from. A manager viewing
+  // someone else's file never goes "back" to that agent's client, which
+  // they can't see.
+  const isOwner = deal.userId === session!.user.id;
+  const back = dealBackLink({
+    from: backOrigin,
+    client: isOwner && deal.client ? { id: deal.client.id, name: deal.client.name } : null,
+    oversight: isOversightRole(session!.user.role),
+  });
+
+  if (!isOwner) {
     return (
       <ReadOnlyDealView
+        backHref={back.href}
+        backLabel={back.label}
         cdaHref={deal.commissionAmount && Number(deal.commissionAmount) > 0 ? `/api/transactions/${deal.id}/cda` : null}
         vendors={
           <DealVendors
@@ -677,12 +692,17 @@ export default async function DealDetailPage({
     <div className="flex flex-col gap-8">
       <div>
         <Link
-          href={deal.client ? `/clients/${deal.client.id}` : "/clients"}
-          className="mb-2 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground"
+          href={back.href}
+          className="mb-2 inline-flex min-h-11 max-w-full items-center gap-1 text-sm font-medium text-muted hover:text-foreground"
         >
-          ← Back to {deal.client ? deal.client.name : "Clients"}
+          <span className="truncate">← Back to {back.label}</span>
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        {/* Addresses with township and parcel details can run long: capped at
+            three lines on phones (the full text is in Deal details). */}
+        <h1
+          title={dealDisplayName(deal.propertyAddress, deal.client?.name)}
+          className="line-clamp-3 break-words text-xl font-semibold tracking-tight text-foreground sm:line-clamp-none sm:text-2xl"
+        >
           {dealDisplayName(deal.propertyAddress, deal.client?.name)}
         </h1>
         {/* The file at a glance: where it stands, when it closes, and who

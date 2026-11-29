@@ -130,7 +130,7 @@ export default async function ClientDetailPage({
               {deals.map((deal) => (
                 <Link
                   key={deal.id}
-                  href={`/transactions/${deal.id}`}
+                  href={`/transactions/${deal.id}?from=client`}
                   className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3 hover:border-accent"
                 >
                   <div className="flex flex-col">

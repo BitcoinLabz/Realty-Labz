@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { createClientAction, updateClientAction } from "@/app/actions/clients";
 import type { FormState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
+import { MODAL_FOOTER_BUTTON_CLASS, MODAL_FOOTER_CLASS } from "@/components/ui/modal";
 import { submitKeepingValues } from "@/lib/form-submit";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
@@ -184,11 +185,11 @@ export function ClientForm({
       <div
         className={
           inModal
-            ? "sticky -bottom-5 -mx-5 -mb-5 flex gap-2 border-t border-border bg-background px-5 py-4 sm:-mx-6 sm:px-6"
+            ? MODAL_FOOTER_CLASS
             : "flex gap-2"
         }
       >
-        <Button type="submit" disabled={isPending} className={inModal ? "min-h-11 flex-1 sm:flex-none" : ""}>
+        <Button type="submit" disabled={isPending} className={inModal ? MODAL_FOOTER_BUTTON_CLASS : ""}>
           {isPending ? "Saving…" : isEdit ? "Save changes" : "Save"}
         </Button>
         {onCancel || isEdit ? (
@@ -196,7 +197,7 @@ export function ClientForm({
             type="button"
             variant="secondary"
             onClick={onCancel ?? onDone}
-            className={inModal ? "min-h-11 flex-1 sm:flex-none" : ""}
+            className={inModal ? MODAL_FOOTER_BUTTON_CLASS : ""}
           >
             Cancel
           </Button>

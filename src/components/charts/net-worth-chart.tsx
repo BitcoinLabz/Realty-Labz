@@ -16,7 +16,7 @@ export type NetWorthChartPoint = { month: string; assets: number; liabilities: n
 // from whenever the first asset value snapshot was recorded forward (see
 // getNetWorthSeries in src/lib/finance-data.ts), so this can start as a
 // single data point and grow over time as more snapshots are logged.
-export function NetWorthChart({ data }: { data: NetWorthChartPoint[] }) {
+export function NetWorthChart({ data, height = 320 }: { data: NetWorthChartPoint[]; height?: number }) {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
   function toggle(key: string) {
@@ -52,7 +52,7 @@ export function NetWorthChart({ data }: { data: NetWorthChartPoint[] }) {
         })}
       </div>
 
-      <ResponsiveContainer width="100%" height={320}>
+      <ResponsiveContainer width="100%" height={height}>
         <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis

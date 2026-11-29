@@ -218,7 +218,7 @@ export default async function TeamOverviewPage() {
             {overdue.map((d) => (
               <Link
                 key={d.id}
-                href={`/transactions/${d.deal.id}`}
+                href={`/transactions/${d.deal.id}?from=team`}
                 className="flex flex-col gap-1 rounded-xl border border-border px-4 py-3 hover:border-accent sm:flex-row sm:items-center sm:justify-between"
               >
                 <span className="min-w-0 text-sm">
@@ -231,7 +231,7 @@ export default async function TeamOverviewPage() {
             {officeTasks.map((t) => (
               <Link
                 key={t.id}
-                href={`/transactions/${t.deal.id}`}
+                href={`/transactions/${t.deal.id}?from=team`}
                 className="flex flex-col gap-1 rounded-xl border border-border px-4 py-3 hover:border-accent sm:flex-row sm:items-center sm:justify-between"
               >
                 <span className="min-w-0 text-sm">
@@ -250,7 +250,7 @@ export default async function TeamOverviewPage() {
             {missingDocDeals.map(({ deal, missing, total }) => (
               <Link
                 key={deal.id}
-                href={`/transactions/${deal.id}`}
+                href={`/transactions/${deal.id}?from=team`}
                 className="flex flex-col gap-1 rounded-xl border border-border px-4 py-3 hover:border-accent sm:flex-row sm:items-center sm:justify-between"
               >
                 <span className="min-w-0 text-sm">
@@ -274,7 +274,7 @@ export default async function TeamOverviewPage() {
             {closings.map((deal) => (
               <Link
                 key={deal.id}
-                href={`/transactions/${deal.id}`}
+                href={`/transactions/${deal.id}?from=team`}
                 className="flex flex-col gap-1 rounded-xl border border-border px-4 py-3 hover:border-accent sm:flex-row sm:items-center sm:justify-between"
               >
                 <span className="min-w-0 text-sm">
@@ -287,7 +287,7 @@ export default async function TeamOverviewPage() {
             {comingUp.map((d) => (
               <Link
                 key={d.id}
-                href={`/transactions/${d.deal.id}`}
+                href={`/transactions/${d.deal.id}?from=team`}
                 className="flex flex-col gap-1 rounded-xl border border-border px-4 py-3 hover:border-accent sm:flex-row sm:items-center sm:justify-between"
               >
                 <span className="min-w-0 text-sm">

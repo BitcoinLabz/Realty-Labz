@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, CalendarX, CreditCard, FileWarning, Landmark, PenLine } from "lucide-react";
+import { AlertTriangle, CalendarX, ChevronRight, CreditCard, FileWarning, Landmark, PenLine } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { AttentionItem } from "@/lib/finance-data";
 
@@ -23,7 +23,7 @@ const KIND_TONE = {
 } as const;
 
 // Long lists stop being triage and start being a backlog to scroll past.
-const MAX_SHOWN = 6;
+const MAX_SHOWN = 4;
 
 /**
  * The dashboard's one-stop triage list. Everything here was already findable
@@ -41,28 +41,34 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
     <Card
       title="Needs your attention"
       icon={AlertTriangle}
-      description="Dates that have passed, paperwork and signatures still missing, a card that failed, and tax payments coming up."
+      tone="danger"
+      description={`${items.length} thing${items.length === 1 ? "" : "s"} to look at: missed dates, missing paperwork or signatures, payments.`}
     >
-      <div className="flex flex-col gap-2">
+      {/* Compact rows, the same shape as Coming up, so this list never
+          becomes the longest thing on Home. */}
+      <div className="-my-1 flex flex-col">
         {shown.map((item) => {
           const Icon = KIND_ICON[item.kind];
           return (
             <Link
               key={item.id}
               href={item.href}
-              className="flex items-start gap-3 rounded-xl border border-border px-4 py-3 transition-colors hover:border-accent"
+              className="flex items-center gap-3 rounded-xl py-2 transition-colors hover:bg-surface"
             >
-              <Icon size={17} className={`mt-0.5 shrink-0 ${KIND_TONE[item.kind]}`} />
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground">{item.title}</p>
-                <p className="mt-0.5 text-sm text-muted">{item.detail}</p>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface">
+                <Icon size={18} className={KIND_TONE[item.kind]} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">{item.title}</p>
+                <p className="truncate text-xs text-muted">{item.detail}</p>
               </div>
+              <ChevronRight size={16} className="shrink-0 text-muted" />
             </Link>
           );
         })}
         {hidden > 0 ? (
-          <p className="px-1 pt-1 text-sm text-muted">
-            and {hidden} more {hidden === 1 ? "item" : "items"}.
+          <p className="pt-2 text-sm text-muted">
+            and {hidden} more {hidden === 1 ? "item" : "items"} on your transactions.
           </p>
         ) : null}
       </div>

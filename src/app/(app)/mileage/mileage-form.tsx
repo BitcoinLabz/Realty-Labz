@@ -4,6 +4,9 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createMileageLogAction, updateMileageLogAction } from "@/app/actions/mileage";
 import type { FormState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
+import { MODAL_FOOTER_BUTTON_CLASS, MODAL_FOOTER_CLASS } from "@/components/ui/modal";
+import { submitKeepingValues } from "@/lib/form-submit";
+import { todayLocalIso } from "@/lib/format";
 import { Field } from "@/components/ui/field";
 import { Toast } from "@/components/ui/toast";
 
@@ -26,9 +29,15 @@ function pillClass(active: boolean) {
 export function MileageForm({
   defaultValues,
   onDone,
+  onCancel,
+  inModal = false,
 }: {
   defaultValues?: MileageFormValues;
   onDone?: () => void;
+  /** Shows a Cancel button that closes without saving. */
+  onCancel?: () => void;
+  /** Inside a Modal: pinned Save/Cancel, and the date starts on today. */
+  inModal?: boolean;
 }) {
   const isEdit = !!defaultValues?.id;
   const action = isEdit ? updateMileageLogAction : createMileageLogAction;
@@ -51,7 +60,7 @@ export function MileageForm({
   }, [succeeded]);
 
   return (
-    <form ref={formRef} action={formAction} className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-4">
       {isEdit ? <input type="hidden" name="id" defaultValue={defaultValues!.id} /> : null}
 
       <div className="flex flex-col gap-2">
@@ -82,7 +91,9 @@ export function MileageForm({
           label="Date"
           name="date"
           type="date"
-          defaultValue={defaultValues?.date}
+          // Only in the popup, which renders in the browser: on the page the
+          // server would pick "today" in UTC and could disagree with the phone.
+          defaultValue={defaultValues?.date ?? (inModal ? todayLocalIso() : undefined)}
           required
           error={state.fieldErrors?.date}
         />
@@ -100,12 +111,17 @@ export function MileageForm({
       {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
       <Toast message={succeeded ? (isEdit ? "Trip updated." : "Trip logged.") : null} signal={state} />
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : isEdit ? "Save changes" : "Log trip"}
+      <div className={inModal ? MODAL_FOOTER_CLASS : "flex gap-2"}>
+        <Button type="submit" disabled={isPending} className={inModal ? MODAL_FOOTER_BUTTON_CLASS : ""}>
+          {isPending ? "Saving…" : isEdit ? "Save changes" : inModal ? "Save" : "Log trip"}
         </Button>
-        {isEdit ? (
-          <Button type="button" variant="secondary" onClick={onDone}>
+        {onCancel || isEdit ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onCancel ?? onDone}
+            className={inModal ? MODAL_FOOTER_BUTTON_CLASS : ""}
+          >
             Cancel
           </Button>
         ) : null}

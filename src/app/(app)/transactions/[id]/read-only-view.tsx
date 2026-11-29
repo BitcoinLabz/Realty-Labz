@@ -23,6 +23,8 @@ type Row = { label: string; value: string | null };
  * security boundary.
  */
 export function ReadOnlyDealView({
+  backHref,
+  backLabel,
   agentName,
   propertyAddress,
   clientName,
@@ -44,6 +46,8 @@ export function ReadOnlyDealView({
   requirementOptions = [],
   documentRequirements = {},
 }: {
+  backHref: string;
+  backLabel: string;
   agentName: string | null;
   propertyAddress: string | null;
   clientName: string | null;
@@ -98,10 +102,10 @@ export function ReadOnlyDealView({
     <div className="flex flex-col gap-8">
       <div>
         <Link
-          href="/team"
-          className="mb-2 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground"
+          href={backHref}
+          className="mb-2 inline-flex min-h-11 max-w-full items-center gap-1 text-sm font-medium text-muted hover:text-foreground"
         >
-          ← Back to Overview
+          <span className="truncate">← Back to {backLabel}</span>
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           {dealDisplayName(propertyAddress, clientName)}

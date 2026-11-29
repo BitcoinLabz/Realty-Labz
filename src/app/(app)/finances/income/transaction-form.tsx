@@ -4,15 +4,12 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createTransactionOrRecurringAction, updateTransactionAction } from "@/app/actions/transactions";
 import type { FormState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
+import { MODAL_FOOTER_BUTTON_CLASS, MODAL_FOOTER_CLASS } from "@/components/ui/modal";
 import { submitKeepingValues } from "@/lib/form-submit";
+import { todayLocalIso } from "@/lib/format";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import type { DealOption, TransactionCategory, TransactionScope, TransactionType } from "./types";
-
-function todayLocalIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 const initialState: FormState = {};
 
@@ -288,11 +285,11 @@ export function TransactionForm({
       <div
         className={
           inModal
-            ? "sticky -bottom-5 -mx-5 -mb-5 flex gap-2 border-t border-border bg-background px-5 py-4 sm:-mx-6 sm:px-6"
+            ? MODAL_FOOTER_CLASS
             : "flex gap-2"
         }
       >
-        <Button type="submit" disabled={isPending} className={inModal ? "min-h-11 flex-1 sm:flex-none" : ""}>
+        <Button type="submit" disabled={isPending} className={inModal ? MODAL_FOOTER_BUTTON_CLASS : ""}>
           {isPending ? "Saving…" : isEdit ? "Save changes" : isRecurring ? "Save recurring cost" : "Save"}
         </Button>
         {onCancel || isEdit ? (
@@ -300,7 +297,7 @@ export function TransactionForm({
             type="button"
             variant="secondary"
             onClick={onCancel ?? onDone}
-            className={inModal ? "min-h-11 flex-1 sm:flex-none" : ""}
+            className={inModal ? MODAL_FOOTER_BUTTON_CLASS : ""}
           >
             Cancel
           </Button>

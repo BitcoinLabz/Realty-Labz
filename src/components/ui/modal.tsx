@@ -15,6 +15,15 @@ import { X } from "lucide-react";
 // Content is only rendered while open, so closing discards anything typed:
 // reopening always starts from a clean form.
 
+/**
+ * Classes for a form's Save/Cancel row inside a Modal: pinned to the bottom
+ * of the scrolling body so it's always reachable on a phone. The negative
+ * margins cancel the Modal body's padding so the bar runs edge to edge.
+ */
+export const MODAL_FOOTER_CLASS =
+  "sticky -bottom-5 -mx-5 -mb-5 flex gap-2 border-t border-border bg-background px-5 py-4 sm:-mx-6 sm:px-6";
+export const MODAL_FOOTER_BUTTON_CLASS = "min-h-11 flex-1 sm:flex-none";
+
 export function Modal({
   open,
   onClose,
@@ -89,6 +98,7 @@ export function ModalButton({
   description,
   icon,
   defaultOpen = false,
+  variant = "primary",
   children,
 }: {
   label: string;
@@ -96,6 +106,8 @@ export function ModalButton({
   description?: string;
   icon?: React.ReactNode;
   defaultOpen?: boolean;
+  /** "tile": a compact icon-over-label square, for quick-action rows. */
+  variant?: "primary" | "tile";
   children: (close: () => void) => React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -111,7 +123,7 @@ export function ModalButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-accent px-5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+        className={variant === "tile" ? QUICK_TILE_CLASS : "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-accent px-5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"}
       >
         {icon}
         {label}
@@ -122,3 +134,7 @@ export function ModalButton({
     </>
   );
 }
+
+/** The quick-action tile look, shared by ModalButton tiles and plain links. */
+export const QUICK_TILE_CLASS =
+  "flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-background px-2 py-3 text-center text-xs font-medium leading-tight text-foreground transition-colors hover:border-accent hover:bg-accent/5 active:scale-[0.98] [&>svg]:text-accent";

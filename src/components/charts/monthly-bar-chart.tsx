@@ -15,7 +15,9 @@ export function MonthlyBarChart({
   data,
   incomeLabel = "Income",
   expensesLabel = "Expenses",
+  height = 280,
 }: {
+  height?: number;
   data: { month: string; income: number; expenses: number }[];
   incomeLabel?: string;
   expensesLabel?: string;
@@ -32,7 +34,7 @@ export function MonthlyBarChart({
           {expensesLabel}
         </span>
       </div>
-      <ResponsiveContainer width="100%" height={280}>
+      <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis
