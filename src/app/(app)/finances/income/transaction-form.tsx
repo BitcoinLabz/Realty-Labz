@@ -4,9 +4,15 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createTransactionOrRecurringAction, updateTransactionAction } from "@/app/actions/transactions";
 import type { FormState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
+import { submitKeepingValues } from "@/lib/form-submit";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import type { DealOption, TransactionCategory, TransactionScope, TransactionType } from "./types";
+
+function todayLocalIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 const initialState: FormState = {};
 
@@ -46,10 +52,16 @@ export function TransactionForm({
   defaultValues,
   deals = [],
   onDone,
+  onCancel,
+  inModal = false,
 }: {
   defaultValues?: TransactionFormValues;
   deals?: DealOption[];
   onDone?: () => void;
+  /** Shows a Cancel button that closes without saving. */
+  onCancel?: () => void;
+  /** Pins Save/Cancel to the bottom of a Modal's scrolling body. */
+  inModal?: boolean;
 }) {
   const isEdit = !!defaultValues?.id;
   // Recurring is only offered when adding a brand-new entry -- an
@@ -92,7 +104,7 @@ export function TransactionForm({
   }, [succeeded]);
 
   return (
-    <form ref={formRef} action={formAction} className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-4">
       {isEdit ? <input type="hidden" name="id" defaultValue={defaultValues!.id} /> : null}
       {canBeRecurring ? <input type="hidden" name="isRecurring" value={isRecurring ? "true" : "false"} /> : null}
 
@@ -241,7 +253,10 @@ export function TransactionForm({
             label="Date"
             name="date"
             type="date"
-            defaultValue={defaultValues?.date}
+            // New entries default to today on the person's own device --
+            // most are logged the day they happen. This form only renders
+            // in the browser (popup or edit), so there's no server mismatch.
+            defaultValue={defaultValues?.date ?? todayLocalIso()}
             required
             error={state.fieldErrors?.date}
           />
@@ -270,12 +285,23 @@ export function TransactionForm({
 
       {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : isRecurring ? "Add recurring cost" : isEdit ? "Save changes" : "Add transaction"}
+      <div
+        className={
+          inModal
+            ? "sticky -bottom-5 -mx-5 -mb-5 flex gap-2 border-t border-border bg-background px-5 py-4 sm:-mx-6 sm:px-6"
+            : "flex gap-2"
+        }
+      >
+        <Button type="submit" disabled={isPending} className={inModal ? "min-h-11 flex-1 sm:flex-none" : ""}>
+          {isPending ? "Saving…" : isEdit ? "Save changes" : isRecurring ? "Save recurring cost" : "Save"}
         </Button>
-        {isEdit ? (
-          <Button type="button" variant="secondary" onClick={onDone}>
+        {onCancel || isEdit ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onCancel ?? onDone}
+            className={inModal ? "min-h-11 flex-1 sm:flex-none" : ""}
+          >
             Cancel
           </Button>
         ) : null}

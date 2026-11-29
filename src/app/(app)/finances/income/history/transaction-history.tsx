@@ -57,7 +57,7 @@ export function TransactionHistory({
           title="No income or expenses yet"
           description="Log what you earn and spend. The full history stays here to search, including years you've already closed."
           actionLabel="Log income or an expense"
-          actionHref="/finances/income"
+          actionHref="/finances/income?new=1"
         />
       </div>
     );

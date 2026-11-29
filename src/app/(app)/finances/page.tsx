@@ -76,7 +76,7 @@ export default async function FinancesOverviewPage({
             title="No business income or expenses yet"
             description={`Once you log what you earn and spend on your real estate business, ${year} shows up here month by month.`}
             actionLabel="Log income or an expense"
-            actionHref="/finances/income"
+            actionHref="/finances/income?new=1"
           />
         )}
       </Card>
@@ -90,7 +90,7 @@ export default async function FinancesOverviewPage({
             title="No business expenses yet"
             description="Log expenses like marketing, MLS dues, or client gifts and you'll see what's costing you the most."
             actionLabel="Add an expense"
-            actionHref="/finances/income"
+            actionHref="/finances/income?new=1"
           />
         )}
       </Card>
@@ -104,7 +104,7 @@ export default async function FinancesOverviewPage({
             title="No personal income or expenses yet"
             description="Track your personal side here too — it stays completely separate from your business numbers and never appears on tax exports."
             actionLabel="Log something personal"
-            actionHref="/finances/income"
+            actionHref="/finances/income?new=1"
           />
         )}
       </Card>

@@ -8,7 +8,7 @@ import { SummaryCard } from "@/components/ui/summary-card";
 import { YearSelect } from "@/components/ui/year-select";
 import { MonthlyBarChart } from "@/components/charts/monthly-bar-chart";
 import { dealDisplayName } from "@/app/(app)/transactions/types";
-import { TransactionForm } from "./transaction-form";
+import { LogEntryButton } from "./log-entry-button";
 import { TransactionList } from "./transaction-list";
 import { RecurringTemplates, type RecurringTemplateDTO } from "./recurring-templates";
 import type { DealOption, TransactionDTO } from "./types";
@@ -16,11 +16,12 @@ import type { DealOption, TransactionDTO } from "./types";
 export default async function FinancesTransactionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ year?: string }>;
+  searchParams: Promise<{ year?: string; new?: string }>;
 }) {
   const session = await auth();
   const currentYear = new Date().getFullYear();
-  const { year: yearParam } = await searchParams;
+  // ?new=1 (empty states, the dashboard checklist) opens the log popup.
+  const { year: yearParam, new: openNew } = await searchParams;
   const year = Number(yearParam) || currentYear;
 
   const start = new Date(Date.UTC(year, 0, 1));
@@ -104,6 +105,7 @@ export default async function FinancesTransactionsPage({
           Everything you earn and spend — business and personal, kept separate.
         </p>
         <div className="flex flex-wrap items-center gap-3">
+          <LogEntryButton deals={dealOptions} defaultOpen={openNew === "1"} />
           <Link
             href="/finances/import"
             className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-border/40"
@@ -143,20 +145,9 @@ export default async function FinancesTransactionsPage({
           <MonthlyBarChart data={monthlySeries} />
         ) : (
           <p className="text-sm text-muted">
-            Log your first income or expense below and your month-by-month trend appears here.
+            Tap “Log income or expense” above and your month-by-month trend appears here.
           </p>
         )}
-      </section>
-
-      <section className="rounded-2xl border border-border bg-background p-6 sm:p-8">
-        <h2 className="mb-1 text-base font-semibold text-foreground">Log income or an expense</h2>
-        <p className="mb-6 text-sm text-muted">
-          A one-time entry by default. If it&apos;s something that repeats every month, tick
-          &quot;Make this a recurring cost&quot; and it&apos;ll log itself from now on.
-        </p>
-        <div className="max-w-md">
-          <TransactionForm deals={dealOptions} />
-        </div>
       </section>
 
       <section className="rounded-2xl border border-border bg-background p-6 sm:p-8">

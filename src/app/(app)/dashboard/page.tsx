@@ -139,7 +139,7 @@ export default async function DashboardPage() {
       title: "Log some income or an expense",
       description: "This is what becomes your tax report at the end of the year.",
       actionLabel: "Log it",
-      href: "/finances/income",
+      href: "/finances/income?new=1",
       done: ledgerCount > 0,
     },
     {
